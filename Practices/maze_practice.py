@@ -1,11 +1,10 @@
-
 # IB - Maze Generator Practice
 
 import random as r
 import turtle as t
 
 CELL = 40
-WALL_CHANCE = 0.35
+WALL_CHANCE = 0.45
 
 
 def setup_screen(rows, cols):
