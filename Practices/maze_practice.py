@@ -11,6 +11,7 @@ WALL_CHANCE = 0.35
 def setup_screen(rows, cols):
     """Create the screen and the drawing turtle, and return them."""
     screen = t.Screen()
+    screen.title("Maze Generator")
     screen.setup(width=cols * CELL + 100, height=rows * CELL + 100)
     screen.bgcolor("gray20")
     screen.tracer(0)
@@ -20,7 +21,6 @@ def setup_screen(rows, cols):
     pen.hideturtle()
 
     return screen, pen
-
 
 def carve_path(grid):
     """Mark a guaranteed path of 0s from the start to the end."""
@@ -58,10 +58,9 @@ def carve_path(grid):
 
     return grid
 
-
 def generate_maze(rows, cols):
     """Create a grid, carve a path, and fill the remaining cells."""
-    grid = [[None for col in range(cols)] for row in range(rows)]
+    grid = [[None for col in range(cols+2)] for row in range(rows+2)]
 
     # Carve the guaranteed path
     carve_path(grid)
@@ -79,7 +78,6 @@ def generate_maze(rows, cols):
 
     return grid
 
-
 def draw_square(pen, x, y, color):
     """Draw one filled square with its top-left corner at x and y."""
     pen.penup()
@@ -96,7 +94,6 @@ def draw_square(pen, x, y, color):
 
     pen.end_fill()
     pen.penup()
-
 
 def draw_maze(pen, grid):
     """Use nested loops to draw every cell in the grid."""
@@ -131,19 +128,18 @@ def draw_maze(pen, grid):
             # Draw the cell
             draw_square(pen, x, y, color)
 
-
 def main():
     """Ask for maze size, generate the maze, and draw it."""
 
     # Ask the user to choose the maze dimensions
     rows = int(input("How many rows? (minimum 6): "))
-    cols = int(input("How many columns? (minimum 6): "))
+    cols = rows
 
     # Make sure the maze is large enough
     while rows < 6 or cols < 6:
         print("The maze must be at least 6 rows and 6 columns.")
         rows = int(input("How many rows? (minimum 6): "))
-        cols = int(input("How many columns? (minimum 6): "))
+        cols = rows
 
     # Set up, generate, and draw the maze
     screen, pen = setup_screen(rows, cols)
