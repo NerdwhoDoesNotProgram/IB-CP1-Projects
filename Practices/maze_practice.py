@@ -59,7 +59,7 @@ def carve_path(grid):
 
 def generate_maze(rows, cols):
     """Create a grid, carve a path, and fill the remaining cells."""
-    grid = [[None for col in range(cols+2)] for row in range(rows+2)]
+    grid = [[None for col in range(cols)] for row in range(rows)]
 
     # Carve the guaranteed path
     carve_path(grid)
