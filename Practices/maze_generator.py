@@ -3,7 +3,7 @@
 import random as r
 import turtle as t
 
-CELL = 40
+CELL = 10
 WALL_CHANCE = 0.45
 
 
@@ -131,13 +131,13 @@ def main():
     """Ask for maze size, generate the maze, and draw it."""
 
     # Ask the user to choose the maze dimensions
-    rows = int(input("How many rows? (minimum 6): "))
+    rows = int(input("How many rows? (minimum 20): "))
     cols = rows
 
     # Make sure the maze is large enough
-    while rows < 6 or cols < 6:
-        print("The maze must be at least 6 rows and 6 columns.")
-        rows = int(input("How many rows? (minimum 6): "))
+    while rows < 20 or cols < 20:
+        print("The maze must be at least 20 rows and 20 columns.")
+        rows = int(input("How many rows? (minimum 20): "))
         cols = rows
 
     # Set up, generate, and draw the maze
