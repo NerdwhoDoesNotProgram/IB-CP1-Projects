@@ -1,0 +1,6 @@
+Adventure game Pseudocode for Final
+
+Intro to the game:
+    Theme: Adventure
+
+    This adventure game will outline the course of a day of school at UCAS as a sophomore. "surviving" for a day, while maintaining an "A" or "A-" overall grade is the goal of the game. As long as you end within te "A" rage, and you ge to bed before 11:59 PM, then you will be good. you will start by getting your class schedual, with the time, and it will be your responsibility to make it to class on time,and complete the assignments. It will have basic questions on tests that you will need to know, but they can be solved logically. 
