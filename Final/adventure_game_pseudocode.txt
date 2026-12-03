@@ -3,112 +3,114 @@ Adventure game Pseudocode for Final
 Intro to the game:
     Theme: Adventure
 
-    This adventure game follows the course of a typical school day at UCAS as a sophomore. The goal is to survive the day while maintaining an overall grade of at least an A- (90%) and making it to bed before 11:59 PM. At the beginning of the game, the player receives their class schedule, including class locations and times. It is then their responsibility to get to each class on time, complete assignments, pass tests, and manage their time and energy throughout the day. Along the way, the player will encounter different challenges, such as difficult assignments, unexpected events, difficult teachers, and other obstacles. The player can explore different locations around the school, collect useful items, and make decisions that affect their stats, including energy, knowledge, and stress. Some challenges can be avoided or made easier by having certain stats or items. However, wasting too much time, neglecting assignments, losing too much energy, or receiving poor grades can make it difficult to finish the day successfully. To win, the player must finish the school day with at least a 90% overall grade and get to bed before midnight.
+    This adventure game follows the course of a typical school day at UCAS as a sophomore. The goal is to survive the day while maintaining an overall grade of at least an A- (90%), not have any absenses in classes (having no more than one tardy), and making it to bed before 11:59 PM. At the beginning of the game, the player receives their class schedule, including class locations and times. It is then their responsibility to get to each class on time, complete assignments, pass tests, and manage their time and energy throughout the day. Along the way, the player will encounter different challenges, such as difficult assignments, unexpected tests, difficult teachers, and other obstacles. The player can explore different locations around the school, collect useful items, and make decisions that affect their stats, including energy, knowledge, and stress. Some challenges can be avoided or made easier by having certain stats or items. However, wasting too much time, neglecting assignments, losing too much energy, or receiving poor grades can make it difficult to finish the day successfully. To win, the player must finish the school day with at least a 90% overall grade, zero not made up absenses, and get to bed before midnight.
 
 1. Player Stats
 
-    Create an energy stat that decreases when completing difficult tasks, fighting enemies, or staying up late.
+    # Create an energy stat that decreases when completing difficult tasks, completing tests, or staying up late.
 
-    Create a knowledge stat that affects how well the player performs on tests and assignments.
+    # Create a knowledge stat that affects how well the player performs on tests and assignments.
 
-    Create a stress stat that increases when the player is late, misses assignments, or encounters difficult situations.
+    # Create a stress stat that increases when the player is late, misses assignments, or encounters difficult situations.
 
-    Allow the player to increase at least three stats through activities, items, and decisions.
+    # Allow the player to increase at least three stats through activities, items, and decisions.
 
-    Make stats affect the player's ability to complete certain challenges.
+    # Make stats affect the player's ability to complete certain challenges.
 
 2. Locations and Movement
 
-    Create at least 9 different locations around UCAS.
+    # Create at least 9 different locations around UCAS. (Barren Building, the Main building, and the AC. Within each, have the inportant classrooms such as Programming, Math, Health, Chemisrty, ect.)
 
-    Create a movement system that allows the player to travel between connected locations.
+    # Create a movement system that allows the player to travel between connected locations.
 
-    Make multiple paths available so the player can choose where to go.
+    # Make multiple paths available so the player can choose where to go.
 
-    Include a way to check the player's current location and available exits.
+     #Include a way to check the player's current location and available exits.
 
-    Make sure returning to a location does not reset completed events or collected items.
+    # Make sure returning to a location does not reset completed events or collected items.
 
 3. Class Schedule and Time
 
-    Create a class schedule that tells the player where they need to be and when.
+    # Create a class schedule that tells the player where they need to be and when.
 
-    Make time advance when the player moves, completes assignments, or participates in activities.
+    # Make time advance when the player moves, completes assignments, or participates in activities.
 
-    Have consequences for arriving late or missing class.
+    # Have consequences for arriving late or missing class. (Such as going to get a late slip, or missing a class would require staying afterschool to make it up.)
 
-    Create a bedtime deadline of 11:59 PM.
+    # Create a bedtime deadline of 11:59 PM.
 
-    Display the current time so the player can keep track of their schedule.
+    # Display the current time so the player can keep track of their schedule.
 
 4. Items and Inventory
 
-    Create an inventory list to store items the player collects.
+    # Create an inventory list to store items the player collects.
 
-    Add at least two usable items, such as an energy drink and a study guide.
+    # Add at least two usable items, such as an energy drink and a study guide.
 
-    Make items provide benefits when used, such as restoring energy or increasing knowledge.
+    # Make items provide benefits when used, such as restoring energy or increasing knowledge.
 
-    Prevent items from being collected more than once.
+    # Prevent items from being collected more than once.
 
-    Allow the player to check their inventory.
+    # Allow the player to check their inventory. (backpack)
 
 5. Assignments and Tests
 
-    Create assignments that the player can complete for grade points.
+    # Create assignments that the player can complete for grade points.
 
-    Create basic test questions that require knowledge or logical thinking.
+    # Create basic test questions that require knowledge or logical thinking.
 
-    Make knowledge affect the player's chances of answering questions correctly.
+    # Make knowledge affect the player's chances of answering questions correctly.
 
-    Make assignments and tests take time to complete.
+    # Make assignments and tests take time to complete.
 
-    Calculate the player's final grade based on their performance.
+    # Calculate the player's final grade based on their performance.
 
 6. Combat and Challenges
 
-    Create at least two combat encounters, including a final boss.
+    # Create at least two combat encounters, including a final boss.
 
-    Make combat turn-based, allowing the player to choose actions such as attack, defend, or use an item.
+    # Make combat turn-based, allowing the player to choose actions such as attack, defend, or use an item.
 
-    Give both the player and enemies health points that decrease during combat.
+    # Give both the player and enemies health points that decrease during combat.
 
-    Make strength or knowledge affect the amount of damage dealt.
+    # Make strength or knowledge affect the amount of damage dealt.
 
-    Prevent defeated enemies from respawning when the player returns to their location.
+    # Prevent defeated enemies from respawning when the player returns to their location.
 
 7. Enemies and Bosses
 
-    Create a regular enemy, such as the Homework Monster, that the player encounters during the day.
+    # Create a regular enemy, such as the Homework Monster, that the player encounters during the day.
 
-    Create a final boss, such as the Final Exam, that must be defeated to finish the game.
+    # Create a final boss, such as the Final Exam, that must be defeated to finish the game.
 
-    Give enemies different health and damage values.
+    # Give enemies different health and damage values.
 
-    Make enemies more difficult depending on the player's progress and stats.
+    # Make enemies more difficult depending on the player's progress and stats.
 
 8. Game Ending and Replayability
 
-    Create a winning condition that requires a final grade of at least 90%.
+    # Create a winning condition that requires a final grade of at least 90%.
 
-    Require the player to get to bed before 11:59 PM.
+    # Be able to stay after school to make uyp for any missed classes, or detentions from tardies.
 
-    Create losing conditions, such as failing the grade requirement, running out of health, or staying up too late.
+    # Require the player to get to bed before 11:59 PM.
 
-    Display a message explaining whether the player won or lost.
+    # Create losing conditions, such as failing the grade requirement, running out of health, or staying up too late.
 
-    Allow the player to restart the game after winning or losing, resetting their stats, inventory, locations, and enemies.
+    # Display a message explaining whether the player won or lost.
+
+    # Allow the player to restart the game after winning or losing, resetting their stats, inventory, locations, and enemies.
 
 9. Program Structure
 
-    Create separate functions for each location.
+    # Create separate functions for each location.
 
-    Create functions for movement, combat, using items, and changing stats.
+    # Create functions for movement, combat, using items, and changing stats.
 
-    Use a loop to keep the game running until the player wins, loses, or chooses to quit.
+    # Use a loop to keep the game running until the player wins, loses, or chooses to quit.
 
-    Use conditional statements to determine what happens based on player choices and stats.
+    # Use conditional statements to determine what happens based on player choices and stats.
 
-    Use lists to store locations, inventory items, and other game information.
+    # Use lists to store locations, inventory items, and other game information.
 
-    Use break statements to exit loops when the game ends.
+    # Use break statements to exit loops when the game ends.
