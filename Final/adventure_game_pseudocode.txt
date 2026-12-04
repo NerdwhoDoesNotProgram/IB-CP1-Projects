@@ -117,6 +117,132 @@ Project Requirements Break Down:
 
         # Use break statements to exit loops when the game ends.
 
+Thinking:
+
+    Day: 
+        Friday-three tests (Math, Chemstry, English)
+
+        Schedule:
+            CP: Project-work on the final
+
+            Math: Test
+
+            Health: Take notes
+
+            Advisory: *Homework*
+
+            Lunch: Food? (Food gives you energy, but you can't talk to people or do homework as long)
+
+            Chemistry: Test ("boss" level)
+
+            Public Speaking: Welcome, notes, quiz!
+
+            English: Test (reading comp.)
+
+
+
+    Locations:
+        Barren Building:
+
+            Hallway:
+
+                Bathroom:
+
+
+                Ms. Paz's Room:
+                    Teacher Desk:
+
+                    Student Desk:
+                
+
+                Mr. Johanson's Room:
+                    Teacher Desk:
+
+                    Student Desk:
+
+        Main Building:
+            Hallway:
+
+                Bathroom:
+
+
+                Front Office:
+                    Garnet's Desk:
+
+
+                    Principle's Office:
+
+
+                    Mrs. Jenson's office:
+                        Detention
+
+                Ms. LaRose's Room:
+                    Teacher Desk:
+
+                    Student Desk:
+
+
+                Ms. Matthews Room:
+                    Teacher Desk:
+
+                    Student Desk:
+
+
+                Mr. Burns Room:
+                    Teacher Desk:
+
+                    Student Desk:
+
+
+                Mrs. Cannon's Room:
+                    Teacher Desk:
+
+                    Student Desk:
+
+        Lunch:
+            AC:
+                Bathroom
+
+                Lunch Tables:
+
+                Volleyball/Basketball:
+
+            Outside: 
+                Grass:
+
+                Tables
+
+        Home:
+            Garage:
+                Code Guesser
+
+            Bedroom:
+                Desk:
+
+                Bed:
+
+        Outside:
+            UCAS Parking Lot:
+
+
+            Road Home:
+
+Assignments:
+    CP: Project-work on the final
+
+    Math: Test
+
+    Health: Take notes
+
+    Advisory: *Homework*
+
+    Lunch: Food? (Food gives you energy, but you can't talk to people or do homework as long)
+
+    Chemistry: Test ("boss" level)
+
+    Public Speaking: Welcome, notes, quiz!
+
+    English: Test (reading comp.)
 
 Pseudocode:
     
