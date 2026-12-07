@@ -2,9 +2,12 @@ IB - Final Project (UCAS: A Day in the Life)
 
 ---
 
-# 1. Variables and Lists
+IMPORT time
 
-### Player Variables
+
+1. Variables and Lists
+
+# Player Variables
 
 SET energy = 100
 SET knowledge = 50
@@ -13,28 +16,28 @@ SET strength = 10
 SET health = 100
 SET grade = 100
 
-SET pointsEarned = 0
-SET totalPossiblePoints = 0
+SET points_earned = 0
+SET total_possible_points = 0
 
-SET currentTime = 8:30 AM
-SET currentLocation = "UCAS Parking Lot"
+SET current_time = 8:30 AM
+SET current_location = "UCAS Parking Lot"
 
 SET tardies = 0
 SET absences = 0
 SET detentions = 0
 
-SET parentsCalled = FALSE
-SET gameStatus = "playing"
+SET parents_called = FALSE
+SET game_status = "playing"
 
-### Lists
+# Lists
 
 CREATE inventory = []
-CREATE collectedItems = []
-CREATE completedActivities = []
-CREATE defeatedTests = []
-CREATE attendanceRecords = []
+CREATE collected_items = []
+CREATE completed_activities = []
+CREATE defeated_tests = []
+CREATE attendance_records = []
 
-### Location List
+# Location List
 
 CREATE locations = [
     "UCAS Parking Lot",
@@ -55,21 +58,20 @@ CREATE locations = [
     "Bedroom"
 ]
 
-### Location Connections
+# Location Connections
 
-CREATE locationConnections = [
+CREATE location_connection = [
     ("UCAS Parking Lot", "Barren Building Hallway"),
     ("UCAS Parking Lot", "Main Building Hallway"),
-    ("Barren Building Hallway", "Programming Classroom"),
-    ("Barren Building Hallway", "Math Classroom"),
-    ("Barren Building Hallway", "Health Classroom"),
-    ("Barren Building Hallway", "Main Building Hallway"),
+    ("UCAS Parking Lot", "AC Lunchroom"),
+    ("Barren Building Hallway", "Advisory Classroom"),
+    ("Barren Building Hallway", "Public Speaking Classroom"),
+    ("Barren Building Hallway", "Chemistry Classroom"),
     ("Main Building Hallway", "Front Office"),
-    ("Main Building Hallway", "Advisory Classroom"),
-    ("Main Building Hallway", "Chemistry Classroom"),
-    ("Main Building Hallway", "Public Speaking Classroom"),
-    ("Main Building Hallway", "English Classroom"),
-    ("Main Building Hallway", "AC Lunchroom"),
+    ("Main Building Hallway", "Programming Classroom"),
+    ("Main Building Hallway", "Math Classroom"),
+    ("Main Building Hallway", "Health Classroom"),
+    ("UCAS Parking Lot", "Outside Courtyard"),
     ("AC Lunchroom", "Outside Courtyard"),
     ("Outside Courtyard", "UCAS Parking Lot"),
     ("UCAS Parking Lot", "Road Home"),
@@ -77,9 +79,9 @@ CREATE locationConnections = [
     ("Home Garage", "Bedroom")
 ]
 
-### Class Schedule
+# Class Schedule
 
-CREATE classSchedule = [
+CREATE class_schedule = [
     ("Programming", "Ms. LaRose", "Programming Classroom", 9:00 AM, 9:53 AM),
     ("Math", "Mrs. Cannon", "Math Classroom", 10:00 AM, 10:53 AM),
     ("Health", "Mrs. Matthews", "Health Classroom", 11:00 AM, 11:53 AM),
@@ -92,15 +94,15 @@ CREATE classSchedule = [
 
 ---
 
-# 2. Test Bank
+2. Test Bank
 
 Create a dictionary called testBank. Each test has a name, a total possible score, and a list of questions. Each question contains its prompt, correct answer, and point value.
 
 The correct answers are stored in the program and are not displayed to the player.
 
-### English Test — Reading Comprehension
+# English Test — Reading Comprehension
 
-CREATE an English reading passage:
+CREATE english_passage:
 
 "Jordan had always considered himself a fairly organized student. Every morning, he followed nearly the same routine: he woke up early, packed his backpack, and left for school with enough time to spare. However, one Friday morning, everything seemed to go wrong. He misplaced his homework, forgot his lunch, and arrived at school just as the first bell rang.
 
@@ -133,7 +135,7 @@ CREATE EnglishQuestions = [
         Points: 10
 ]
 
-### Math Test
+# Math Test
 
 CREATE MathQuestions = [
     Question 1:
@@ -162,7 +164,7 @@ CREATE MathQuestions = [
         Points: 10
 ]
 
-### Chemistry Test
+# Chemistry Test
 
 CREATE ChemistryQuestions = [
     Question 1:
@@ -191,11 +193,11 @@ CREATE ChemistryQuestions = [
         Points: 10
 ]
 
-### Complete Test Bank
+# Complete Test Bank
 
 CREATE testBank = {
     "English": {
-        passage: English reading passage,
+        passage: english_passage,
         questions: EnglishQuestions,
         totalPoints: 50
     },
@@ -213,7 +215,7 @@ CREATE testBank = {
 
 ---
 
-# 3. Main Program
+3. Main Program
 
 FUNCTION MAIN
 
@@ -227,11 +229,11 @@ FUNCTION MAIN
 
     DISPLAY "Be careful! If your parents are called, the game ends."
 
-    DISPLAY classSchedule
+    DISPLAY class_schedule
 
     CALL START_GAME
 
-    WHILE gameStatus = "playing"
+    WHILE game_status = "playing"
 
         CALL DISPLAY_STATUS
         CALL DISPLAY_LOCATION
@@ -257,7 +259,7 @@ FUNCTION MAIN
             CALL CHECK_INVENTORY
 
         ELSE IF playerChoice = 4 THEN
-            DISPLAY classSchedule
+            DISPLAY class_schedule
 
         ELSE IF playerChoice = 5 THEN
             CALL DISPLAY_STATUS
@@ -266,7 +268,7 @@ FUNCTION MAIN
             CALL USE_ITEM
 
         ELSE IF playerChoice = 7 THEN
-            SET gameStatus = "quit"
+            SET game_status = "quit"
 
         ELSE
             DISPLAY "Invalid choice. Try again."
@@ -277,13 +279,13 @@ FUNCTION MAIN
         CALL CHECK_DISCIPLINE
         CALL CHECK_GAME_STATUS
 
-        IF gameStatus = "lost" THEN
+        IF game_status = "lost" THEN
             BREAK
         END IF
 
     END WHILE
 
-    IF gameStatus = "won" OR gameStatus = "lost" THEN
+    IF game_status = "won" OR game_status = "lost" THEN
         CALL RESTART_GAME
 
     ELSE
@@ -295,7 +297,7 @@ END FUNCTION
 
 ---
 
-# 4. Starting and Display Functions
+4. Starting and Display Functions
 
 FUNCTION START_GAME
 
@@ -306,32 +308,32 @@ FUNCTION START_GAME
     SET health = 100
     SET grade = 100
 
-    SET pointsEarned = 0
-    SET totalPossiblePoints = 0
+    SET points_earned = 0
+    SET total_possible_points = 0
 
-    SET currentTime = 8:30 AM
-    SET currentLocation = "UCAS Parking Lot"
+    SET current_time = 8:30 AM
+    SET current_location = "UCAS Parking Lot"
 
     SET tardies = 0
     SET absences = 0
     SET detentions = 0
 
-    SET parentsCalled = FALSE
-    SET gameStatus = "playing"
+    SET parents_called = FALSE
+    SET game_status = "playing"
 
     EMPTY inventory
-    EMPTY collectedItems
-    EMPTY completedActivities
-    EMPTY defeatedTests
-    EMPTY attendanceRecords
+    EMPTY collected_items
+    EMPTY completed_activities
+    EMPTY defeated_tests
+    EMPTY attendance_records
 
 END FUNCTION
 
 
 FUNCTION DISPLAY_STATUS
 
-    DISPLAY "Time: ", currentTime
-    DISPLAY "Location: ", currentLocation
+    DISPLAY "Time: ", current_time
+    DISPLAY "Location: ", current_location
 
     DISPLAY "Energy: ", energy
     DISPLAY "Knowledge: ", knowledge
@@ -349,15 +351,15 @@ END FUNCTION
 
 FUNCTION DISPLAY_LOCATION
 
-    DISPLAY a description of currentLocation
-    DISPLAY all locations connected to currentLocation
-    DISPLAY available activities in currentLocation
+    DISPLAY a description of current_location
+    DISPLAY all locations connected to current_location
+    DISPLAY available activities in current_location
 
 END FUNCTION
 
 ---
 
-# 5. Movement and Time Functions
+5. Movement and Time Functions
 
 FUNCTION MOVE_PLAYER
 
@@ -366,13 +368,13 @@ FUNCTION MOVE_PLAYER
     DISPLAY "Where would you like to go?"
     INPUT destination
 
-    IF destination is connected to currentLocation THEN
+    IF destination is connected to current_location THEN
 
-        SET currentLocation = destination
+        SET current_location = destination
 
         CALL ADVANCE_TIME(5)
 
-        DISPLAY "You traveled to ", currentLocation
+        DISPLAY "You traveled to ", current_location
 
     ELSE
 
@@ -386,13 +388,13 @@ END FUNCTION
 
 FUNCTION ADVANCE_TIME(minutes)
 
-    ADD minutes to currentTime
+    ADD minutes to current_time
 
-    DISPLAY "Current time: ", currentTime
+    DISPLAY "Current time: ", current_time
 
-    IF currentTime >= 12:00 AM THEN
+    IF current_time >= 12:00 AM THEN
 
-        SET gameStatus = "lost"
+        SET game_status = "lost"
         DISPLAY "You stayed up too late! You lose."
 
     END IF
@@ -402,16 +404,16 @@ END FUNCTION
 
 FUNCTION CHECK_ATTENDANCE
 
-    FOR EACH class in classSchedule
+    FOR EACH class in class_schedule
 
-        IF currentTime is after the class ending time
-        AND class is not in attendanceRecords THEN
+        IF current_time is after the class ending time
+        AND class is not in attendance_records THEN
 
-            IF currentLocation = class classroom THEN
+            IF current_location = class classroom THEN
 
                 IF player arrived after class starting time THEN
 
-                    ADD class to attendanceRecords as "tardy"
+                    ADD class to attendance_records as "tardy"
                     INCREASE tardies by 1
                     INCREASE stress by 10
 
@@ -419,13 +421,13 @@ FUNCTION CHECK_ATTENDANCE
 
                 ELSE
 
-                    ADD class to attendanceRecords as "present"
+                    ADD class to attendance_records as "present"
 
                 END IF
 
             ELSE
 
-                ADD class to attendanceRecords as "absent"
+                ADD class to attendance_records as "absent"
                 INCREASE absences by 1
                 INCREASE stress by 15
 
@@ -441,56 +443,56 @@ END FUNCTION
 
 ---
 
-# 6. Location Functions
+6. Location Functions
 
 FUNCTION EXPLORE_LOCATION
 
-    IF currentLocation = "UCAS Parking Lot" THEN
+    IF current_location = "UCAS Parking Lot" THEN
         CALL PARKING_LOT
 
-    ELSE IF currentLocation = "Barren Building Hallway" THEN
+    ELSE IF current_location = "Barren Building Hallway" THEN
         CALL BARREN_HALLWAY
 
-    ELSE IF currentLocation = "Programming Classroom" THEN
+    ELSE IF current_location = "Programming Classroom" THEN
         CALL PROGRAMMING_CLASS
 
-    ELSE IF currentLocation = "Math Classroom" THEN
+    ELSE IF current_location = "Math Classroom" THEN
         CALL MATH_CLASS
 
-    ELSE IF currentLocation = "Health Classroom" THEN
+    ELSE IF current_location = "Health Classroom" THEN
         CALL HEALTH_CLASS
 
-    ELSE IF currentLocation = "Main Building Hallway" THEN
+    ELSE IF current_location = "Main Building Hallway" THEN
         CALL MAIN_HALLWAY
 
-    ELSE IF currentLocation = "Front Office" THEN
+    ELSE IF current_location = "Front Office" THEN
         CALL FRONT_OFFICE
 
-    ELSE IF currentLocation = "Advisory Classroom" THEN
+    ELSE IF current_location = "Advisory Classroom" THEN
         CALL ADVISORY_CLASS
 
-    ELSE IF currentLocation = "Chemistry Classroom" THEN
+    ELSE IF current_location = "Chemistry Classroom" THEN
         CALL CHEMISTRY_CLASS
 
-    ELSE IF currentLocation = "Public Speaking Classroom" THEN
+    ELSE IF current_location = "Public Speaking Classroom" THEN
         CALL PUBLIC_SPEAKING_CLASS
 
-    ELSE IF currentLocation = "English Classroom" THEN
+    ELSE IF current_location = "English Classroom" THEN
         CALL ENGLISH_CLASS
 
-    ELSE IF currentLocation = "AC Lunchroom" THEN
+    ELSE IF current_location = "AC Lunchroom" THEN
         CALL LUNCHROOM
 
-    ELSE IF currentLocation = "Outside Courtyard" THEN
+    ELSE IF current_location = "Outside Courtyard" THEN
         CALL COURTYARD
 
-    ELSE IF currentLocation = "Road Home" THEN
+    ELSE IF current_location = "Road Home" THEN
         CALL ROAD_HOME
 
-    ELSE IF currentLocation = "Home Garage" THEN
+    ELSE IF current_location = "Home Garage" THEN
         CALL GARAGE
 
-    ELSE IF currentLocation = "Bedroom" THEN
+    ELSE IF current_location = "Bedroom" THEN
         CALL BEDROOM
 
     END IF
@@ -509,7 +511,7 @@ END FUNCTION
 FUNCTION BARREN_HALLWAY
 
     DISPLAY "You are in the Barren Building hallway."
-    DISPLAY "You can visit Programming, Math, or Health."
+    DISPLAY "You can visit Public Speaking, Advisory, or Chemistry"
 
 END FUNCTION
 
@@ -518,7 +520,7 @@ FUNCTION PROGRAMMING_CLASS
 
     DISPLAY "You are in Ms. LaRose's Programming class."
 
-    IF "Programming Project" is not in completedActivities THEN
+    IF "Programming Project" is not in completed_activities THEN
 
         DISPLAY "You can work on your final project."
         INPUT choice
@@ -543,7 +545,7 @@ FUNCTION MATH_CLASS
 
     DISPLAY "You are in Mrs. Cannon's Math class."
 
-    IF "Math" is not in defeatedTests THEN
+    IF "Math" is not in defeated_tests THEN
 
         CALL START_TEST("Math")
 
@@ -560,7 +562,7 @@ FUNCTION HEALTH_CLASS
 
     DISPLAY "You are in Mrs. Matthews's Health class."
 
-    IF "Health Notes" is not in completedActivities THEN
+    IF "Health Notes" is not in completed_activities THEN
 
         DISPLAY "You can take notes."
 
@@ -569,7 +571,7 @@ FUNCTION HEALTH_CLASS
 
         CALL ADVANCE_TIME(15)
 
-        ADD "Health Notes" to completedActivities
+        ADD "Health Notes" to completed_activities
 
     ELSE
 
@@ -583,7 +585,7 @@ END FUNCTION
 FUNCTION MAIN_HALLWAY
 
     DISPLAY "You are in the Main Building hallway."
-    DISPLAY "You can visit the Front Office, classrooms, or lunchroom."
+    DISPLAY "You can visit the Front Office, classrooms"
 
 END FUNCTION
 
@@ -621,7 +623,7 @@ FUNCTION ADVISORY_CLASS
 
     DISPLAY "You are in Ms. Paz's Advisory class."
 
-    IF "Advisory Homework" is not in completedActivities THEN
+    IF "Advisory Homework" is not in completed_activities THEN
 
         CALL COMPLETE_ASSIGNMENT("Advisory Homework", 15)
         INCREASE knowledge by 5
@@ -639,7 +641,7 @@ FUNCTION CHEMISTRY_CLASS
 
     DISPLAY "You are in Mr. Johanson's Chemistry class."
 
-    IF "Chemistry" is not in defeatedTests THEN
+    IF "Chemistry" is not in defeated_tests THEN
 
         DISPLAY "WARNING: FINAL BOSS ENCOUNTER!"
 
@@ -658,7 +660,7 @@ FUNCTION PUBLIC_SPEAKING_CLASS
 
     DISPLAY "You are in Ms. Paz's Public Speaking class."
 
-    IF "Public Speaking Quiz" is not in defeatedTests THEN
+    IF "Public Speaking Quiz" is not in defeated_tests THEN
 
         DISPLAY "You can listen to the welcome and take notes."
 
@@ -681,7 +683,7 @@ FUNCTION ENGLISH_CLASS
 
     DISPLAY "You are in Mr. Burns's English class."
 
-    IF "English" is not in defeatedTests THEN
+    IF "English" is not in defeated_tests THEN
 
         CALL START_TEST("English")
 
@@ -715,6 +717,7 @@ FUNCTION LUNCHROOM
     ELSE IF choice = 2 THEN
 
         DECREASE stress by 15
+        DECREASE energy by 2
         CALL ADVANCE_TIME(10)
 
     ELSE IF choice = 3 THEN
@@ -725,7 +728,7 @@ FUNCTION LUNCHROOM
 
     ELSE IF choice = 4 THEN
 
-        IF "Energy Drink" is not in collectedItems THEN
+        IF "Energy Drink" is not in collected_items THEN
             CALL PICK_UP_ITEM("Energy Drink")
         END IF
 
@@ -777,7 +780,7 @@ FUNCTION GARAGE
     DISPLAY "You are in the garage."
     DISPLAY "There is a locked container with a code."
 
-    IF "Study Guide" is not in collectedItems THEN
+    IF "Study Guide" is not in collected_items THEN
 
         DISPLAY "Try to guess the code."
         INPUT codeGuess
@@ -829,11 +832,11 @@ END FUNCTION
 
 ---
 
-# 7. Assignment and Test Functions
+7. Assignment and Test Functions
 
 FUNCTION COMPLETE_ASSIGNMENT(assignmentName, possiblePoints)
 
-    IF assignmentName is not in completedActivities THEN
+    IF assignmentName is not in completed_activities THEN
 
         DISPLAY "Complete the assignment: ", assignmentName
 
@@ -843,10 +846,10 @@ FUNCTION COMPLETE_ASSIGNMENT(assignmentName, possiblePoints)
             SET earnedPoints = possiblePoints
         END IF
 
-        ADD earnedPoints to pointsEarned
-        ADD possiblePoints to totalPossiblePoints
+        ADD earnedPoints to points_earned
+        ADD possiblePoints to total_possible_points
 
-        ADD assignmentName to completedActivities
+        ADD assignmentName to completed_activities
 
         DECREASE energy by 10
 
@@ -864,7 +867,7 @@ END FUNCTION
 
 FUNCTION START_TEST(testName)
 
-    IF testName is in defeatedTests THEN
+    IF testName is in defeated_tests THEN
 
         DISPLAY "You have already completed this test."
         RETURN
@@ -925,7 +928,7 @@ FUNCTION TEST_COMBAT_LOOP(testName)
 
         IF playerHealth <= 0 THEN
 
-            SET gameStatus = "lost"
+            SET game_status = "lost"
             DISPLAY "Your grade has reached zero. You lose!"
 
             BREAK
@@ -941,10 +944,10 @@ FUNCTION TEST_COMBAT_LOOP(testName)
         DISPLAY "Your score: ", testScore
         DISPLAY "Out of: ", currentTest.totalPoints
 
-        ADD testName to defeatedTests
+        ADD testName to defeated_tests
 
-        ADD testScore to pointsEarned
-        ADD currentTest.totalPoints to totalPossiblePoints
+        ADD testScore to points_earned
+        ADD currentTest.totalPoints to total_possible_points
 
         DECREASE energy by 10
 
@@ -957,9 +960,9 @@ END FUNCTION
 
 FUNCTION UPDATE_GRADE
 
-    IF totalPossiblePoints > 0 THEN
+    IF total_possible_points > 0 THEN
 
-        SET grade = (pointsEarned / totalPossiblePoints) * 100
+        SET grade = (points_earned / total_possible_points) * 100
 
         SET health = grade
 
@@ -971,14 +974,14 @@ END FUNCTION
 
 ---
 
-# 8. Item Functions
+8. Item Functions
 
 FUNCTION PICK_UP_ITEM(itemName)
 
-    IF itemName is not in collectedItems THEN
+    IF itemName is not in collected_items THEN
 
         ADD itemName to inventory
-        ADD itemName to collectedItems
+        ADD itemName to collected_items
 
         DISPLAY "You collected: ", itemName
 
@@ -1045,7 +1048,7 @@ END FUNCTION
 
 ---
 
-# 9. Stat and Discipline Functions
+9. Stat and Discipline Functions
 
 FUNCTION CHANGE_STATS(statName, amount)
 
@@ -1094,8 +1097,8 @@ FUNCTION CHECK_DISCIPLINE
 
     IF absences >= 2 OR detentions >= 2 THEN
 
-        SET parentsCalled = TRUE
-        SET gameStatus = "lost"
+        SET parents_called = TRUE
+        SET game_status = "lost"
 
         DISPLAY "Your parents have been called!"
         DISPLAY "GAME OVER!"
@@ -1111,7 +1114,7 @@ FUNCTION MAKE_UP_ABSENCES
 
         DISPLAY "You must make up your missed classes."
 
-        WHILE absences > 0 AND currentTime < 11:59 PM
+        WHILE absences > 0 AND current_time < 11:59 PM
 
             DISPLAY "Complete make-up work?"
             INPUT choice
@@ -1137,21 +1140,21 @@ END FUNCTION
 
 ---
 
-# 10. Game Ending and Restarting
+10. Game Ending and Restarting
 
 FUNCTION CHECK_GAME_STATUS
 
     IF health <= 0 THEN
 
-        SET gameStatus = "lost"
+        SET game_status = "lost"
 
-    ELSE IF parentsCalled = TRUE THEN
+    ELSE IF parents_called = TRUE THEN
 
-        SET gameStatus = "lost"
+        SET game_status = "lost"
 
-    ELSE IF currentTime >= 12:00 AM THEN
+    ELSE IF current_time >= 12:00 AM THEN
 
-        SET gameStatus = "lost"
+        SET game_status = "lost"
 
     END IF
 
@@ -1164,7 +1167,7 @@ FUNCTION END_GAME
     CALL UPDATE_GRADE
     CALL CHECK_GAME_STATUS
 
-    IF gameStatus = "lost" THEN
+    IF game_status = "lost" THEN
 
         RETURN
 
@@ -1173,10 +1176,10 @@ FUNCTION END_GAME
     IF grade >= 90
     AND absences = 0
     AND tardies <= 1
-    AND parentsCalled = FALSE
-    AND currentTime < 12:00 AM THEN
+    AND parents_called = FALSE
+    AND current_time < 12:00 AM THEN
 
-        SET gameStatus = "won"
+        SET game_status = "won"
 
         DISPLAY "CONGRATULATIONS!"
         DISPLAY "You survived Friday at UCAS!"
@@ -1184,7 +1187,7 @@ FUNCTION END_GAME
 
     ELSE
 
-        SET gameStatus = "lost"
+        SET game_status = "lost"
 
         DISPLAY "You did not successfully complete the day."
         DISPLAY "Final Grade: ", grade
@@ -1215,6 +1218,6 @@ FUNCTION RESTART_GAME
 END FUNCTION
 
 
-### Start the Program
+# Start the Program
 
 CALL MAIN

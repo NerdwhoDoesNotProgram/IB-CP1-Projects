@@ -246,3 +246,5 @@ Assignments:
 
 Pseudocode:
     
+    See 'thinking_pseudocode.txt' file
+
