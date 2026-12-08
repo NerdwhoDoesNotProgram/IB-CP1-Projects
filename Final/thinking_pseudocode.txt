@@ -26,7 +26,7 @@ SET game_status = "playing"
 
 # Lists
 
-CREATE inventory = []
+CREATE backpack = []
 CREATE collected_items = []
 CREATE completed_activities = []
 CREATE defeated_tests = []
@@ -236,7 +236,7 @@ FUNCTION MAIN
         DISPLAY "What would you like to do?"
         DISPLAY "1. Travel to another location"
         DISPLAY "2. Explore this location"
-        DISPLAY "3. Check inventory"
+        DISPLAY "3. Check backpack"
         DISPLAY "4. Check class schedule"
         DISPLAY "5. Check player stats"
         DISPLAY "6. Use an item"
@@ -251,7 +251,7 @@ FUNCTION MAIN
             CALL EXPLORE_LOCATION
 
         ELSE IF playerChoice = 3 THEN
-            CALL CHECK_INVENTORY
+            CALL CHECK_BACKPACK
 
         ELSE IF playerChoice = 4 THEN
             DISPLAY class_schedule
@@ -316,7 +316,7 @@ FUNCTION START_GAME
     SET parents_called = FALSE
     SET game_status = "playing"
 
-    EMPTY inventory
+    EMPTY backpack
     EMPTY collected_items
     EMPTY completed_activities
     EMPTY defeated_tests
@@ -975,7 +975,7 @@ FUNCTION PICK_UP_ITEM(itemName)
 
     IF itemName is not in collected_items THEN
 
-        ADD itemName to inventory
+        ADD itemName to backpack
         ADD itemName to collected_items
 
         DISPLAY "You collected: ", itemName
@@ -989,17 +989,17 @@ FUNCTION PICK_UP_ITEM(itemName)
 END FUNCTION
 
 
-FUNCTION CHECK_INVENTORY
+FUNCTION CHECK_BACKPACK
 
     DISPLAY "Your backpack contains:"
 
-    IF inventory is empty THEN
+    IF backpack is empty THEN
 
         DISPLAY "Your backpack is empty."
 
     ELSE
 
-        DISPLAY inventory
+        DISPLAY backpack
 
     END IF
 
@@ -1008,12 +1008,12 @@ END FUNCTION
 
 FUNCTION USE_ITEM
 
-    CALL CHECK_INVENTORY
+    CALL CHECK_BACKPACK
 
     DISPLAY "Which item would you like to use?"
     INPUT selectedItem
 
-    IF selectedItem is in inventory THEN
+    IF selectedItem is in backpack THEN
 
         IF selectedItem = "Energy Drink" THEN
 
@@ -1029,7 +1029,7 @@ FUNCTION USE_ITEM
 
         END IF
 
-        REMOVE selectedItem from inventory
+        REMOVE selectedItem from backpack
 
         DISPLAY "You used ", selectedItem
 
