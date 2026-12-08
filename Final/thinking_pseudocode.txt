@@ -1,8 +1,5 @@
 IB - Final Project (UCAS: A Day in the Life)
 
-# 1. Variables and Lists
-
-
 1. Variables and Lists
 
 # Player Variables
