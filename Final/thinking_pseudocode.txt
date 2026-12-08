@@ -1,8 +1,6 @@
 IB - Final Project (UCAS: A Day in the Life)
 
----
-
-IMPORT time
+# 1. Variables and Lists
 
 
 1. Variables and Lists
