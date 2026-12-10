@@ -1,11 +1,10 @@
 # Testing for Final Project (UCAS: A Day in the Life)
 
-import random
-
 # ==================================================
 # UCAS: A DAY IN THE LIFE
 # ==================================================
 
+import random
 
 # LOCATIONS AND CONNECTIONS 
 
