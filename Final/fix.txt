@@ -1,0 +1,233 @@
+Find "Main Building Hallway" in your locations dictionary, around line 29.
+
+Currently, it looks like this:
+"Main Building Hallway": [    "UCAS Parking Lot",    "Front Office",    "Programming Classroom",    "Math Classroom",    "Health Classroom"],
+
+
+
+Replace it with:
+"Main Building Hallway": [    "UCAS Parking Lot",    "Front Office",    "Programming Classroom",    "Math Classroom",    "Health Classroom",    "English Classroom"],
+
+
+
+This fixes the problem where English Classroom existed in the map but you couldn't actually walk to it.
+Part 2: Make the grade system consistent
+Right now, your grade is calculated using only completed assignments during the day, but the final grade counts every assignment. That's why you could see 100% during the day and then suddenly get 0% at bedtime. This is in your calculate_grade() function around lines 464–489. Pasted text(3).txt
+
+
+We'll make the grade count assignments once their deadlines have passed.
+Change 2 — Add assessment deadlines
+Find:
+total_possible_points = sum(assessment_possible_points.values())
+
+
+
+Immediately underneath it, add:
+assessment_due_times = {    "Programming Project": 9 * 60 + 53,    "Math Test": 10 * 60 + 53,    "Health Notes": 11 * 60 + 53,    "Advisory Assignment": 12 * 60 + 23,    "Chemistry Test": 13 * 60 + 53,    "Public Speaking Quiz": 14 * 60 + 53,    "English Test": 15 * 60 + 53}
+
+
+
+These times match the end of each class period.
+Change 3 — Replace calculate_grade()
+Find the entire function beginning with:
+def calculate_grade(final_grade=False):
+
+
+
+Replace the whole function with:
+def calculate_grade(final_grade=False):    earned_points = 0    possible_points = 0    for name, possible in assessment_possible_points.items():        score = game["assessment_scores"][name]        if score is not None:            earned_points += score            possible_points += possible        elif final_grade or game["current_time"] >= assessment_due_times[name]:            possible_points += possible    game["points_earned"] = earned_points    if possible_points > 0:        school_grade = earned_points / possible_points * 100    else:        school_grade = 100    bonus = len(game["homework_completed"]) * homework_bonus    if game["extra_credit_completed"]:        bonus += extra_credit_bonus    game["grade"] = min(100, round(school_grade + bonus, 1))    return game["grade"]
+
+
+
+Now:
+- Assignments that haven't come due yet won't hurt your grade.
+- Assignments that are due but unfinished count as zero.
+- Completed assignments count normally.
+- At the end of the day, every required assessment counts.
+Part 3: Add the schedule system
+This is the biggest addition.
+
+Your existing class_schedule dictionary is already organized nicely. We'll use it instead of creating another copy of all your class information. Pasted text(3).txt
+
+
+We'll also include lunch, which currently isn't in that dictionary.
+Change 4 — Add a function to organize the daily schedule
+Find this function:
+def get_time_string(minutes):
+
+
+
+Scroll down to the end of that function. Immediately after it, but before def change_stat(stat_name, amount):, add these three functions:
+def get_daily_schedule():    schedule = []    for class_name, info in class_schedule.items():        schedule.append((            info["start"],            class_name,            info["teacher"],            info["location"],            info["end"]        ))    # Add lunch to the schedule    schedule.append((        12 * 60 + 30,        "Lunch",        "No teacher",        "AC Lunchroom",        12 * 60 + 53    ))    schedule.sort()    return scheduledef show_schedule():    schedule = get_daily_schedule()    print("\n========== YOUR SCHOOL SCHEDULE ==========")    for start, name, teacher, location, end in schedule:        start_time = get_time_string(start)        end_time = get_time_string(end)
+
+
+
+Here's what these functions do:
+- get_daily_schedule() gathers your classes and lunch into one ordered list.
+- show_schedule() displays the entire schedule, including teachers and locations.
+- show_schedule_status() gives a short reminder of where you should be.
+Change 5 — Display the current schedule status during gameplay
+Find your play_game() function.
+
+Inside its main while loop, find this section:
+print(f"Location: {game['current_location']}")print(f"Time: {get_time_string(game['current_time'])}")print(f"Energy: {game['energy']}/100")print(f"Grade: {calculate_grade()}%")
+
+
+
+Immediately after those lines, add:
+show_schedule_status()
+
+
+
+Now the player will see something like:
+Location: UCAS Parking Lot
+Time: 8:50 AM
+Energy: 85/100
+Grade: 100%
+
+Next class: Programming at 9:00 AM
+
+
+Or:
+Location: Outside Courtyard
+Time: 11:15 AM
+Energy: 72/100
+Grade: 95%
+
+Scheduled now: Health
+REMINDER: You should be at Health Classroom.
+
+
+Change 6 — Add a schedule option to the main menu
+Still inside play_game(), find the menu:
+print("1. Look around / take action")print("2. Move to another location")print("3. View stats")print("4. View inventory")print("5. Use an item")print("6. Quit game")
+
+
+
+Replace it with:
+print("1. Look around / take action")print("2. Move to another location")print("3. View stats")print("4. View inventory")print("5. Use an item")print("6. View school schedule")print("7. Wait until the bell")print("8. Quit game")
+
+
+
+Then find the get_choice() immediately below it.
+
+Replace its valid choices:
+["1", "2", "3", "4", "5", "6"]
+
+
+
+with:
+["1", "2", "3", "4", "5", "6", "7", "8"]
+
+
+
+Now scroll down to the bottom of the menu's if/elif statements.
+
+Find:
+elif choice == "6":    print("\nYou quit the game.")    game["game_status"] = "quit"    break
+
+
+
+Replace it with:
+elif choice == "6":    show_schedule()elif choice == "7":    wait_until_class_ends()elif choice == "8":    print("\nYou quit the game.")    game["game_status"] = "quit"    break
+
+
+
+We'll create wait_until_class_ends() in the next section.
+Part 4: Prevent leaving class early
+This is important because right now your game lets the player walk out of a classroom whenever they want. The movement function doesn't check whether the player is currently in class. Pasted text(3).txt
+
+
+We'll add a check to fix that.
+Change 7 — Add two new functions
+Find this function:
+def record_class_arrival(location):
+
+
+
+Scroll to the end of that function. Immediately after it, add:
+def get_class_end_for_location(location):    for class_name, info in class_schedule.items():        if info["location"] == location:            return info["end"]    return Nonedef wait_until_class_ends():    class_end = get_class_end_for_location(game["current_location"])    if class_end is None:        print("\nYou are not in a classroom.")        return    if game["current_time"] >= class_end:        print("\nThe class has already ended.")        return    minutes_left = class_end - game["current_time"]    print("\nYou stay in class until the bell rings.")    print(f"Time remaining: {minutes_left} minutes.")    advance_time(minutes_left)    if game["game_status"] == "playing":        print("\nBELL RINGS!")        print("You are now free to leave class.")
+
+
+
+The first function figures out when the class ends based on your current location.
+
+The second lets the player wait until the bell.
+Change 8 — Modify move_to_location()
+Find:
+def move_to_location(destination):
+
+
+
+Replace the entire function with this:
+    if destination == "Bedroom" and not game["garage_unlocked"]:        print("The garage is still locked.")        return    # Prevent leaving class before the bell    class_end = get_class_end_for_location(current)    if class_end is not None and game["current_time"] < class_end:        print("\nYou cannot leave class before the bell!")        print(f"Class ends at {get_time_string(class_end)}.")        print("You must wait until the period is over.")        return    # Prevent leaving school before the end of the day    if current == "UCAS Parking Lot" and destination == "Road Home":        if game["current_time"] < 15 * 60 + 53:            print("\nYou cannot leave school yet!")            print("The school day ends at 3:53 PM.")            return        bike_home()        return    if current == "Home Garage" and destination == "Road Home":        bike_to_school()        return    game["current_location"] = destination    advance_time(5)    record_class_arrival(destination)    if game["game_status"] == "playing":        print(f"\nYou walk to {destination}.")
+
+
+
+This is the actual restriction. Even if the player tries to move through the main menu, the function checks whether they are still in class.
+
+One important detail: The player can still look at their schedule, check their stats, and use items while in class. They just can't move out of the classroom until the period ends.
+Change 9 — Remove the misleading "Leave" choices from classroom menus
+Your Programming, Health, Advisory, and Public Speaking menus currently have an option called "3. Leave".
+
+For example, in programming_class(), remove:
+print("3. Leave")
+
+
+
+And change:
+choice = get_choice("Choose: ", ["1", "2", "3"])
+
+
+
+to:
+choice = get_choice("Choose: ", ["1", "2"])
+
+
+
+Do the same thing in these three functions:
+- health_class()
+- advisory_class()
+- public_speaking_class()
+You don't need to change the lunchroom or courtyard menus. Those aren't classrooms.
+
+The player can now use the main menu's new Wait until the bell option when they're finished with their classwork.
+Part 5: Make movement easier
+You previously had trouble because the game expected you to type the exact location name. Let's fix that by allowing numbered destinations.
+Change 10 — Replace show_exits()
+Find your existing show_exits() function around line 644.
+
+Replace it with:
+def show_exits():    print("\nYou can go to:")    available_exits = []    for destination in locations[game["current_location"]]:        if destination == "Bedroom" and not game["garage_unlocked"]:            continue        available_exits.append(destination)    for index, destination in enumerate(available_exits, start=1):        print(f"{index}. {destination}")    return available_exits
+
+
+
+Change 11 — Modify the movement section in play_game()
+Find this section:
+elif choice == "2":    show_exits()    destination = input("\nWhere would you like to go? ").strip()    if destination in locations[game["current_location"]]:        move_to_location(destination)    else:        print("That is not a valid location.")
+
+
+
+Replace it with:
+elif choice == "2":    available_exits = show_exits()    destination_choice = input(        "\nWhere would you like to go? "    ).strip()    if destination_choice.isdigit():        destination_index = int(destination_choice) - 1        if 0 <= destination_index < len(available_exits):            destination = available_exits[destination_index]            move_to_location(destination)        else:            print("That is not a valid number.")    elif destination_choice in available_exits:        move_to_location(destination_choice)    else:        print("That is not a valid location.")
+
+
+
+Now the player can type either the number or the location name.
+Part 6: A final small improvement to attendance
+Your existing attendance system records when the player enters a classroom and checks attendance at the end of the period. With the new class restriction, the player can no longer leave early after entering. That's a good improvement to the existing system. Pasted text(3).txt
+
+
+However, I recommend one small adjustment to the attendance message.
+
+In check_attendance(), find:
+if arrival is None or arrival > info["end"]:
+
+
+
+Replace it with:
+if arrival is None or arrival >= info["end"]:
+
+
+
+This means arriving exactly when the period ends doesn't count as attending the class.
