@@ -30,7 +30,8 @@ locations = {
         "Front Office",
         "Programming Classroom",
         "Math Classroom",
-        "Health Classroom"
+        "Health Classroom",
+        "English Classroom"
     ],
     "Front Office": ["Main Building Hallway"],
     "Programming Classroom": ["Main Building Hallway"],
@@ -105,6 +106,15 @@ assessment_possible_points = {
 }
 
 total_possible_points = sum(assessment_possible_points.values())
+
+assessment_due_times = {
+    "Programming Project": 9 * 60 + 53,
+    "Math Test": 10 * 60 + 53,
+    "Health Notes": 11 * 60 + 53,
+    "Advisory Assignment": 12 * 60 + 23,
+    "Chemistry Test": 13 * 60 + 53,
+    "Public Speaking Quiz": 14 * 60 + 53,
+    "English Test": 15 * 60 + 53}
 
 homework_bonus = 2.5
 extra_credit_bonus = 2.5
@@ -460,32 +470,22 @@ def spend_energy(amount):
     return True
 
 
-def calculate_grade(final_grade=False):
-    earned_points = 0
-    completed_possible_points = 0
-
-    for name, score in game["assessment_scores"].items():
-        if score is not None:
-            earned_points += score
-            completed_possible_points += assessment_possible_points[name]
-
-    game["points_earned"] = earned_points
-
-    if final_grade:
-        school_grade = earned_points / total_possible_points * 100
-    elif completed_possible_points > 0:
-        school_grade = earned_points / completed_possible_points * 100
-    else:
-        school_grade = 100
-
-    bonus = len(game["homework_completed"]) * homework_bonus
-
-    if game["extra_credit_completed"]:
-        bonus += extra_credit_bonus
-
-    game["grade"] = min(100, round(school_grade + bonus, 1))
-
-    return game["grade"]
+def calculate_grade(final_grade=False):    
+    earned_points = 0    
+    possible_points = 0    
+    for name, possible in assessment_possible_points.items():        
+        score = game["assessment_scores"][name]        
+        if score is not None:           
+            earned_points += score            
+            possible_points += possible        
+        elif final_grade or game["current_time"] >= assessment_due_times[name]:                         possible_points += possible    
+        game["points_earned"] = earned_points    
+            if possible_points > 0:        
+                school_grade = earned_points / possible_points * 100    
+            else:        school_grade = 100    
+                bonus = len(game["homework_completed"]) * homework_bonus    
+                if game["extra_credit_completed"]:        bonus += extra_credit_bonus    game["grade"] = min(100, round(school_grade + bonus, 1))    
+        return game["grade"]
 
 
 def show_stats():

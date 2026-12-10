@@ -1,23 +1,5 @@
 Find "Main Building Hallway" in your locations dictionary, around line 29.
 
-Currently, it looks like this:
-"Main Building Hallway": [    "UCAS Parking Lot",    "Front Office",    "Programming Classroom",    "Math Classroom",    "Health Classroom"],
-
-
-
-Replace it with:
-"Main Building Hallway": [    "UCAS Parking Lot",    "Front Office",    "Programming Classroom",    "Math Classroom",    "Health Classroom",    "English Classroom"],
-
-
-
-This fixes the problem where English Classroom existed in the map but you couldn't actually walk to it.
-Part 2: Make the grade system consistent
-Right now, your grade is calculated using only completed assignments during the day, but the final grade counts every assignment. That's why you could see 100% during the day and then suddenly get 0% at bedtime. This is in your calculate_grade() function around lines 464–489. Pasted text(3).txt
-
-
-We'll make the grade count assignments once their deadlines have passed.
-Change 2 — Add assessment deadlines
-Find:
 total_possible_points = sum(assessment_possible_points.values())
 
 
