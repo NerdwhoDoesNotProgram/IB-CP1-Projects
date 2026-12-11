@@ -51,43 +51,43 @@ locations = {
 class_schedule = {
     "Programming": {
         "teacher": "Ms. LaRose",
-        "location": "Programming Classroom",
+        "location": "Programming Classroom, Main Building",
         "start": 9 * 60,
         "end": 9 * 60 + 53
     },
     "Math": {
         "teacher": "Mrs. Cannon",
-        "location": "Math Classroom",
+        "location": "Math Classroom, Main Building",
         "start": 10 * 60,
         "end": 10 * 60 + 53
     },
     "Health": {
         "teacher": "Mrs. Matthews",
-        "location": "Health Classroom",
+        "location": "Health Classroom, Main Building",
         "start": 11 * 60,
         "end": 11 * 60 + 53
     },
     "Advisory": {
         "teacher": "Ms. Paz",
-        "location": "Advisory Classroom",
+        "location": "Advisory Classroom, Barren Building",
         "start": 12 * 60,
         "end": 12 * 60 + 23
     },
     "Chemistry": {
         "teacher": "Mr. Johanson",
-        "location": "Chemistry Classroom",
+        "location": "Chemistry Classroom, Barren Building",
         "start": 13 * 60,
         "end": 13 * 60 + 53
     },
     "Public Speaking": {
         "teacher": "Ms. Paz",
-        "location": "Public Speaking Classroom",
+        "location": "Public Speaking Classroom, Barren Building",
         "start": 14 * 60,
         "end": 14 * 60 + 53
     },
     "English": {
         "teacher": "Mr. Burns",
-        "location": "English Classroom",
+        "location": "English Classroom, Main Building",
         "start": 15 * 60,
         "end": 15 * 60 + 53
     }
@@ -402,7 +402,7 @@ def reset_game():
         "grade": 100,
         "points_earned": 0,
 
-        "current_time": 8 * 60 + 30,
+        "current_time": 8 * 60 + 25,
         "current_location": "Home Garage",
 
         "tardies": 0,
@@ -477,7 +477,6 @@ def get_daily_schedule():
     schedule.sort()
 
     return schedule
-
 
 def show_schedule():
     schedule = get_daily_schedule()
@@ -657,12 +656,13 @@ def check_attendance():
         game["tardy_detentions_issued"] += 1
         print("\nYou received a detention for being tardy three times!")
 
-    if game["absences"] >= 2 or game["detentions"] >= 2:
-        game["parents_called"] = True
-        game["game_status"] = "lost"
+    """ if game["current_time"] >= 24 * 60:
+        if game["absences"] >= 2 or game["detentions"] >= 2:
+            game["parents_called"] = True
+            game["game_status"] = "lost"
 
-        print("\nThe school called your parents!")
-        print("YOU DIED!")
+            print("\nThe school called your parents!")
+            print("YOU DIED!")"""
 
 
 def advance_time(minutes, check_for_attendance=True):
@@ -826,7 +826,7 @@ def move_to_location(destination):
         return
 
     game["current_location"] = destination
-    advance_time(5, check_for_attendance=False)
+    advance_time(1, check_for_attendance=False)
 
     record_class_arrival(destination)
     check_attendance()
