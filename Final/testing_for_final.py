@@ -406,6 +406,7 @@ def reset_game():
         "current_location": "Home Garage",
 
         "tardies": 0,
+        "tardy_detentions_issued": 0,
         "absences": 0,
         "detentions": 0,
 
@@ -452,6 +453,92 @@ def get_time_string(minutes):
 
     return f"{display_hour}:{minute:02d} {period}"
 
+def get_daily_schedule():
+    schedule = []
+
+    for class_name, info in class_schedule.items():
+        schedule.append((
+            info["start"],
+            class_name,
+            info["teacher"],
+            info["location"],
+            info["end"]
+        ))
+
+    # Add lunch to the schedule
+    schedule.append((
+        12 * 60 + 30,
+        "Lunch",
+        "No teacher",
+        "AC Lunchroom",
+        12 * 60 + 53
+    ))
+
+    schedule.sort()
+
+    return schedule
+
+
+def show_schedule():
+    schedule = get_daily_schedule()
+
+    print("\n========== YOUR SCHOOL SCHEDULE ==========")
+
+    for start, name, teacher, location, end in schedule:
+        start_time = get_time_string(start)
+        end_time = get_time_string(end)
+
+        print(f"\n{name}")
+        print(f"Time: {start_time} - {end_time}")
+        print(f"Teacher: {teacher}")
+        print(f"Location: {location}")
+
+    print("\n==========================================")
+
+    current_time = game["current_time"]
+    current_class = None
+    next_class = None
+
+    for item in schedule:
+        if item[0] <= current_time < item[4]:
+            current_class = item
+
+        elif item[0] > current_time and next_class is None:
+            next_class = item
+
+    if current_class is not None:
+        print(f"\nCURRENTLY: {current_class[1]}")
+        print(f"You should be at: {current_class[3]}")
+
+    elif next_class is not None:
+        print(f"\nNEXT UP: {next_class[1]}")
+        print(f"Location: {next_class[3]}")
+        print(f"Starts at: {get_time_string(next_class[0])}")
+
+    else:
+        print("\nSchool is over for the day!")
+
+
+def show_schedule_status():
+    schedule = get_daily_schedule()
+    current_time = game["current_time"]
+
+    for item in schedule:
+        if item[0] <= current_time < item[4]:
+            print(f"Scheduled now: {item[1]}")
+
+            if game["current_location"] != item[3]:
+                print(f"REMINDER: You should be at {item[3]}.")
+
+            return
+
+    for item in schedule:
+        if item[0] > current_time:
+            print(f"Next class: {item[1]} at {get_time_string(item[0])}")
+            return
+
+    print("Your school day is over.")
+
 
 def change_stat(stat_name, amount):
     game[stat_name] += amount
@@ -470,22 +557,35 @@ def spend_energy(amount):
     return True
 
 
-def calculate_grade(final_grade=False):    
-    earned_points = 0    
-    possible_points = 0    
-    for name, possible in assessment_possible_points.items():        
-        score = game["assessment_scores"][name]        
-        if score is not None:           
-            earned_points += score            
-            possible_points += possible        
-        elif final_grade or game["current_time"] >= assessment_due_times[name]:                         possible_points += possible    
-        game["points_earned"] = earned_points    
-            if possible_points > 0:        
-                school_grade = earned_points / possible_points * 100    
-            else:        school_grade = 100    
-                bonus = len(game["homework_completed"]) * homework_bonus    
-                if game["extra_credit_completed"]:        bonus += extra_credit_bonus    game["grade"] = min(100, round(school_grade + bonus, 1))    
-        return game["grade"]
+def calculate_grade(final_grade=False):
+    earned_points = 0
+    possible_points = 0
+
+    for name, possible in assessment_possible_points.items():
+        score = game["assessment_scores"][name]
+
+        if score is not None:
+            earned_points += score
+            possible_points += possible
+
+        elif final_grade or game["current_time"] >= assessment_due_times[name]:
+            possible_points += possible
+
+    game["points_earned"] = earned_points
+
+    if possible_points > 0:
+        school_grade = earned_points / possible_points * 100
+    else:
+        school_grade = 100
+
+    bonus = len(game["homework_completed"]) * homework_bonus
+
+    if game["extra_credit_completed"]:
+        bonus += extra_credit_bonus
+
+    game["grade"] = min(100, round(school_grade + bonus, 1))
+
+    return game["grade"]
 
 
 def show_stats():
@@ -536,7 +636,7 @@ def check_attendance():
         if game["current_time"] >= info["end"]:
             arrival = game["class_arrival_times"].get(class_name)
 
-            if arrival is None or arrival > info["end"]:
+            if arrival is None or arrival >= info["end"]:
                 status = "Absent"
                 game["absences"] += 1
                 print(f"\nYou were marked absent from {class_name}.")
@@ -552,8 +652,9 @@ def check_attendance():
 
             game["attendance_records"].append(class_name)
 
-    if game["tardies"] >= 3 and game["detentions"] == 0:
+    if game["tardies"] >= 3 * (game["tardy_detentions_issued"] + 1):
         game["detentions"] += 1
+        game["tardy_detentions_issued"] += 1
         print("\nYou received a detention for being tardy three times!")
 
     if game["absences"] >= 2 or game["detentions"] >= 2:
@@ -564,9 +665,11 @@ def check_attendance():
         print("YOU DIED!")
 
 
-def advance_time(minutes):
+def advance_time(minutes, check_for_attendance=True):
     game["current_time"] += minutes
-    check_attendance()
+
+    if check_for_attendance:
+        check_attendance()
 
     if game["current_time"] >= 24 * 60:
         game["game_status"] = "lost"
@@ -581,6 +684,36 @@ def record_class_arrival(location):
             if class_name not in game["class_arrival_times"]:
                 if game["current_time"] <= info["end"]:
                     game["class_arrival_times"][class_name] = game["current_time"]
+
+def get_class_end_for_location(location):
+    for class_name, info in class_schedule.items():
+
+        if info["location"] == location:
+            return info["end"]
+
+    return None
+
+def wait_until_class_ends():
+    class_end = get_class_end_for_location(game["current_location"])
+
+    if class_end is None:
+        print("\nYou are not in a classroom.")
+        return
+
+    if game["current_time"] >= class_end:
+        print("\nThe class has already ended.")
+        return
+
+    minutes_left = class_end - game["current_time"]
+
+    print("\nYou stay in class until the bell rings.")
+    print(f"Time remaining: {minutes_left} minutes.")
+
+    advance_time(minutes_left)
+
+    if game["game_status"] == "playing":
+        print("\nBELL RINGS!")
+        print("You are now free to leave class.")
 
 # BIKING
 
@@ -643,11 +776,19 @@ def bike_home():
 def show_exits():
     print("\nYou can go to:")
 
+    available_exits = []
+
     for destination in locations[game["current_location"]]:
         if destination == "Bedroom" and not game["garage_unlocked"]:
             continue
 
-        print("- " + destination)
+        available_exits.append(destination)
+
+    for index, destination in enumerate(available_exits, start=1):
+        print(f"{index}. {destination}")
+
+    return available_exits
+
 
 
 def move_to_location(destination):
@@ -661,21 +802,38 @@ def move_to_location(destination):
         print("The garage is still locked.")
         return
 
+    # Prevent leaving class before the bell
+    class_end = get_class_end_for_location(current)
+
+    if class_end is not None and game["current_time"] < class_end:
+        print("\nYou cannot leave class before the bell!")
+        print(f"Class ends at {get_time_string(class_end)}.")
+        print("You must wait until the period is over.")
+        return
+
+    # Prevent leaving school before the end of the day
+    if current == "UCAS Parking Lot" and destination == "Road Home":
+        if game["current_time"] < 15 * 60 + 53:
+            print("\nYou cannot leave school yet!")
+            print("The school day ends at 3:53 PM.")
+            return
+
+        bike_home()
+        return
+
     if current == "Home Garage" and destination == "Road Home":
         bike_to_school()
         return
 
-    if current == "UCAS Parking Lot" and destination == "Road Home":
-        bike_home()
-        return
-
     game["current_location"] = destination
-    advance_time(5)
+    advance_time(5, check_for_attendance=False)
 
     record_class_arrival(destination)
+    check_attendance()
 
     if game["game_status"] == "playing":
         print(f"\nYou walk to {destination}.")
+
 
 # ITEMS
 
@@ -832,9 +990,8 @@ def programming_class():
 
     print("1. Work on your project")
     print("2. Review your code")
-    print("3. Leave")
 
-    choice = get_choice("Choose: ", ["1", "2", "3"])
+    choice = get_choice("Choose: ", ["1", "2"])
 
     if choice == "1":
         complete_assignment(
@@ -860,9 +1017,8 @@ def health_class():
 
     print("1. Take notes")
     print("2. Review the lesson")
-    print("3. Leave")
 
-    choice = get_choice("Choose: ", ["1", "2", "3"])
+    choice = get_choice("Choose: ", ["1", "2"])
 
     if choice == "1":
         complete_assignment(
@@ -882,10 +1038,8 @@ def advisory_class():
 
     print("1. Complete the assignment")
     print("2. Study")
-    print("3. Leave")
 
-    choice = get_choice("Choose: ", ["1", "2", "3"])
-
+    choice = get_choice("Choose: ", ["1", "2"])
     if choice == "1":
         complete_assignment(
             "Advisory Assignment", 15, 10, 25, 8
@@ -910,9 +1064,8 @@ def public_speaking_class():
 
     print("1. Take notes")
     print("2. Take the quiz")
-    print("3. Leave")
 
-    choice = get_choice("Choose: ", ["1", "2", "3"])
+    choice = get_choice("Choose: ", ["1", "2"])
 
     if choice == "1":
         if spend_energy(5):
@@ -1357,6 +1510,7 @@ def play_game():
         print(f"Time: {get_time_string(game['current_time'])}")
         print(f"Energy: {game['energy']}/100")
         print(f"Grade: {calculate_grade()}%")
+        show_schedule_status()
         print("======================================")
 
         print("\nWhat would you like to do?")
@@ -1365,22 +1519,39 @@ def play_game():
         print("3. View stats")
         print("4. View inventory")
         print("5. Use an item")
-        print("6. Quit game")
+        print("6. View school schedule")
+        print("7. Wait until the bell")
+        print("8. Quit game")
 
         choice = get_choice(
             "\nChoose an option: ",
-            ["1", "2", "3", "4", "5", "6"]
+            ["1", "2", "3", "4", "5", "6", "7", "8"]
         )
 
         if choice == "1":
             perform_location_action()
 
         elif choice == "2":
-            show_exits()
-            destination = input("\nWhere would you like to go? ").strip()
+            available_exits = show_exits()
 
-            if destination in locations[game["current_location"]]:
-                move_to_location(destination)
+            destination_choice = input(
+                "\nWhere would you like to go? "
+            ).strip()
+
+            if destination_choice.isdigit():
+
+                destination_index = int(destination_choice) - 1
+
+                if 0 <= destination_index < len(available_exits):
+                    destination = available_exits[destination_index]
+                    move_to_location(destination)
+
+                else:
+                    print("That is not a valid number.")
+
+            elif destination_choice in available_exits:
+                move_to_location(destination_choice)
+
             else:
                 print("That is not a valid location.")
 
@@ -1394,6 +1565,12 @@ def play_game():
             use_item()
 
         elif choice == "6":
+            show_schedule()
+
+        elif choice == "7":
+            wait_until_class_ends()
+
+        elif choice == "8":
             print("\nYou quit the game.")
             game["game_status"] = "quit"
             break
