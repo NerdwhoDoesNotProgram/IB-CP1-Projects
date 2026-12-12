@@ -526,7 +526,9 @@ def show_schedule_status():
         if item[0] <= current_time < item[4]:
             print(f"Scheduled now: {item[1]}")
 
-            if game["current_location"] != item[3]:
+            classroom_name = item[3].split(",")[0]
+
+            if game["current_location"] != classroom_name:
                 print(f"REMINDER: You should be at {item[3]}.")
 
             return
@@ -677,43 +679,76 @@ def advance_time(minutes, check_for_attendance=True):
         print("You stayed up until midnight.")
 
 
-def record_class_arrival(location):
+def get_class_info_for_location(location):
     for class_name, info in class_schedule.items():
 
-        if info["location"] == location:
-            if class_name not in game["class_arrival_times"]:
-                if game["current_time"] <= info["end"]:
-                    game["class_arrival_times"][class_name] = game["current_time"]
+        classroom_name = info["location"].split(",")[0]
+
+        if classroom_name == location:
+            return class_name, info
+
+    return None, None
+
+
+def record_class_arrival(location):
+    class_name, info = get_class_info_for_location(location)
+
+    if info is not None:
+        if class_name not in game["class_arrival_times"]:
+            if game["current_time"] <= info["end"]:
+                game["class_arrival_times"][class_name] = game["current_time"]
+
 
 def get_class_end_for_location(location):
-    for class_name, info in class_schedule.items():
+    class_name, info = get_class_info_for_location(location)
 
-        if info["location"] == location:
-            return info["end"]
+    if info is not None:
+        return info["end"]
 
     return None
 
 def wait_until_class_ends():
-    class_end = get_class_end_for_location(game["current_location"])
+    class_name, info = get_class_info_for_location(
+        game["current_location"]
+    )
 
-    if class_end is None:
+    if info is None:
         print("\nYou are not in a classroom.")
         return
 
-    if game["current_time"] >= class_end:
+    current_time = game["current_time"]
+    class_start = info["start"]
+    class_end = info["end"]
+
+    # If you arrive before class starts
+    if current_time < class_start:
+        minutes_left = class_start - current_time
+
+        print(f"\nYou are waiting for {class_name} to begin.")
+        print(f"The starting bell rings at {get_time_string(class_start)}.")
+        print(f"Time remaining: {minutes_left} minutes.")
+
+        advance_time(minutes_left)
+
+        if game["game_status"] == "playing":
+            print("\nBELL RINGS!")
+            print(f"{class_name} is starting.")
+
+    # If class is already underway
+    elif current_time < class_end:
+        minutes_left = class_end - current_time
+
+        print(f"\nYou stay in {class_name} until the ending bell.")
+        print(f"Time remaining: {minutes_left} minutes.")
+
+        advance_time(minutes_left)
+
+        if game["game_status"] == "playing":
+            print("\nBELL RINGS!")
+            print("You are now free to leave class.")
+
+    else:
         print("\nThe class has already ended.")
-        return
-
-    minutes_left = class_end - game["current_time"]
-
-    print("\nYou stay in class until the bell rings.")
-    print(f"Time remaining: {minutes_left} minutes.")
-
-    advance_time(minutes_left)
-
-    if game["game_status"] == "playing":
-        print("\nBELL RINGS!")
-        print("You are now free to leave class.")
 
 # BIKING
 
@@ -948,7 +983,7 @@ def take_test(test_name):
     print(f"Your current grade: {game['grade']}%")
     print("===================================")
 
-    advance_time(len(questions) * 2)
+    advance_time(len(questions) * 5)
 
 # ASSIGNMENTS
 
@@ -1122,20 +1157,20 @@ def lunchroom():
     if choice == "1":
         change_stat("energy", 20)
         change_stat("stress", -10)
-        advance_time(20)
+        advance_time(8)
         print("You eat lunch and regain 20 energy.")
 
     elif choice == "2":
         change_stat("stress", -12)
 
         if spend_energy(3):
-            advance_time(15)
+            advance_time(6)
             print("You spend time talking with friends.")
 
     elif choice == "3":
         if spend_energy(10):
             change_stat("knowledge", 10)
-            advance_time(20)
+            advance_time(8)
             print("You spend lunch studying.")
 
     elif choice == "4":
