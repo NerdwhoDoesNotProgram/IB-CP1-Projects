@@ -837,14 +837,18 @@ def move_to_location(destination):
         print("The garage is still locked.")
         return
 
-    # Prevent leaving class before the bell
-    class_end = get_class_end_for_location(current)
+     # Prevent leaving a classroom only during its scheduled class
+    class_name, class_info = get_class_info_for_location(current)
 
-    if class_end is not None and game["current_time"] < class_end:
-        print("\nYou cannot leave class before the bell!")
-        print(f"Class ends at {get_time_string(class_end)}.")
-        print("You must wait until the period is over.")
-        return
+    if class_info is not None:
+        class_start = class_info["start"]
+        class_end = class_info["end"]
+
+        if class_start <= game["current_time"] < class_end:
+            print("\nYou cannot leave class before the bell!")
+            print(f"Class ends at {get_time_string(class_end)}.")
+            print("You must wait until the period is over.")
+            return
 
     # Prevent leaving school before the end of the day
     if current == "UCAS Parking Lot" and destination == "Road Home":
